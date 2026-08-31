@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // App screenshots uploaded from the admin's "Import screenshots" button.
+    // Public read (so they display on the app details page), admin-only
+    // write, capped at 5MB per file as a sanity limit.
+    match /screenshots/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

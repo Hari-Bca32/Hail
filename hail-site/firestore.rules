@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Each document is one MARK-XXX app.
+    // Signed-out visitors may only ever read published apps; the query the
+    // public site sends (where status == "published") makes that provable
+    // to Firestore ahead of time, so this also covers list queries safely.
+    match /apps/{appId} {
+      allow read: if resource.data.status == 'published' || request.auth != null;
+      allow create, update, delete: if request.auth != null;
+    }
+
+    // Holds the auto-incrementing MARK-ID counter (meta/counter).
+    // Public read so the "Next MARK-ID" stat can show on the homepage;
+    // only the signed-in admin can advance it.
+    match /meta/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Anyone can submit feedback/ideas (create-only). Only the signed-in
+    // admin can read the inbox, mark items read, or delete them — this
+    // keeps other visitors' submissions private.
+    match /feedback/{feedbackId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}

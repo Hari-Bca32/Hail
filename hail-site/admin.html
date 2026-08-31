@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HAIL Control Center — Admin</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+
+<!-- AUTH GATE -->
+<div id="authGate" class="auth-gate">
+  <form class="admin-panel auth-panel" id="loginForm">
+    <div class="brand" style="margin-bottom:14px; justify-content:center;">
+      <span class="brand-mark">H</span>
+      <span class="brand-text">
+        <span class="brand-name" style="display:block;">HAIL</span>
+        <span class="brand-sub">Control Center</span>
+      </span>
+    </div>
+    <p class="eyebrow" style="text-align:center; margin-bottom:22px;">Admin Login</p>
+    <label>Username
+      <input type="text" id="auth-username" required autocomplete="username" autocapitalize="off" spellcheck="false" />
+    </label>
+    <label style="margin-top:14px;">Password
+      <input type="password" id="auth-password" required autocomplete="current-password" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">Log in</button>
+    <p id="authError" class="auth-error"></p>
+  </form>
+</div>
+
+<div class="admin-shell" id="adminShell" hidden>
+  <aside class="admin-sidebar">
+    <a href="index.html" class="brand" style="margin-bottom:36px;">
+      <span class="brand-mark">H</span>
+      <span class="brand-text">
+        <span class="brand-name" style="display:block;">HAIL</span>
+        <span class="brand-sub">Control Center</span>
+      </span>
+    </a>
+    <nav class="admin-nav" id="adminNav">
+      <a href="#dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#add" data-route="add">＋ Add New App</a>
+      <a href="#downloads" data-route="downloads">Manage Downloads</a>
+      <a href="#feedback" data-route="feedback">Feedback Inbox <span class="nav-badge" id="feedbackBadge" hidden>0</span></a>
+    </nav>
+    <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+      <span class="eyebrow" id="authWhoami" style="text-align:center;"></span>
+      <a href="index.html" class="btn btn-ghost btn-small btn-block">← Back to public site</a>
+      <button type="button" class="btn btn-ghost btn-small btn-block" id="btnSignOut">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <section class="admin-view" id="admin-dashboard">
+      <div class="admin-head">
+        <div>
+          <span class="eyebrow">Overview</span>
+          <h2>Dashboard</h2>
+        </div>
+      </div>
+
+      <div class="hero-stats" id="dashStats" style="margin-bottom:36px;"></div>
+
+      <div class="admin-panel" style="margin-bottom:26px;">
+        <div class="admin-panel-head">
+          <h3>New releases</h3>
+          <span class="eyebrow" style="color:var(--chalk-dim);">Most recently added or updated</span>
+        </div>
+        <div id="newReleases" class="release-feed"></div>
+      </div>
+
+      <div class="admin-panel">
+        <div class="admin-panel-head">
+          <h3>All MARKs</h3>
+          <a href="#add" class="btn btn-primary btn-small">＋ Add New App</a>
+        </div>
+        <table class="admin-table" id="dashTable">
+          <thead>
+            <tr><th>MARK-ID</th><th>Name</th><th>Version</th><th>Size</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADD / EDIT -->
+    <section class="admin-view" id="admin-add">
+      <div class="admin-head">
+        <div>
+          <span class="eyebrow" id="formEyebrow">New release</span>
+          <h2 id="formTitle">Add New App</h2>
+        </div>
+        <span class="pill" id="formMarkPreview">MARK-004</span>
+      </div>
+
+      <form class="admin-panel" id="appForm">
+        <input type="hidden" id="f-id" />
+        <div class="form-grid">
+          <label>App name
+            <input type="text" id="f-name" required placeholder="e.g. STUDIFY" />
+          </label>
+          <label>Tagline
+            <input type="text" id="f-tagline" required placeholder="One line describing it" />
+          </label>
+          <label>Version
+            <input type="text" id="f-version" placeholder="1.0.0" required />
+          </label>
+          <label>GitHub repo link
+            <input type="url" id="f-repo" placeholder="https://github.com/you/app" />
+          </label>
+        </div>
+
+        <label style="display:block; margin-top:16px;">Download link (GitHub release asset)
+          <input type="url" id="f-download" required placeholder="https://github.com/you/app/releases/download/..." />
+        </label>
+        <div class="size-readout" id="sizeReadout">
+          <span class="pill" id="sizePill">Size: not detected yet</span>
+          <button type="button" class="btn btn-ghost btn-small" id="btnDetectSize">Detect size</button>
+          <label id="manualSizeWrap" hidden style="margin:0; flex:1; min-width:160px;">
+            <input type="text" id="f-size-manual" placeholder="Couldn't auto-detect — enter size, e.g. 24 MB" />
+          </label>
+        </div>
+
+        <label style="display:block; margin-top:16px;">Description
+          <textarea id="f-description" rows="4" required placeholder="What this app does and who it's for"></textarea>
+        </label>
+
+        <div class="admin-panel-head" style="margin-top:24px;">
+          <h3>Screenshots</h3>
+          <button type="button" class="btn btn-ghost btn-small" id="btnImportShots">Import screenshots</button>
+        </div>
+        <div class="screenshot-import-grid" id="screenshotGrid"></div>
+
+        <label style="display:block; margin-top:20px;">User manual (shown on the app's page)
+          <textarea id="f-manual" rows="5" placeholder="1. Install the app...&#10;2. Open Settings and...&#10;3. ..."></textarea>
+        </label>
+
+        <div class="admin-panel-head" style="margin-top:28px;">
+          <h3>Changelog</h3>
+          <button type="button" class="btn btn-ghost btn-small" id="btnAddChangelog">＋ Add entry</button>
+        </div>
+        <div id="changelogEditor"></div>
+
+        <div style="display:flex; align-items:center; gap:16px; margin-top:28px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem;">
+            <input type="checkbox" id="f-status" style="width:auto;" /> Publish immediately
+          </label>
+          <div style="margin-left:auto; display:flex; gap:10px;">
+            <button type="button" class="btn btn-ghost" id="btnCancelForm">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveForm">Save app</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- MANAGE DOWNLOADS -->
+    <section class="admin-view" id="admin-downloads">
+      <div class="admin-head">
+        <div>
+          <span class="eyebrow">Distribution</span>
+          <h2>Manage Downloads</h2>
+        </div>
+      </div>
+      <div class="admin-panel">
+        <table class="admin-table" id="downloadsTable">
+          <thead><tr><th>MARK-ID</th><th>App</th><th>Download link</th><th>Repo link</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FEEDBACK INBOX -->
+    <section class="admin-view" id="admin-feedback">
+      <div class="admin-head">
+        <div>
+          <span class="eyebrow">Inbox</span>
+          <h2>Feedback &amp; ideas</h2>
+        </div>
+      </div>
+      <div class="admin-panel">
+        <table class="admin-table" id="feedbackTable">
+          <thead><tr><th>From</th><th>Type</th><th>Message</th><th>Date</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<input type="file" id="screenshotFile" accept="image/*" multiple style="display:none;" />
+
+<script type="module" src="js/data.js"></script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
